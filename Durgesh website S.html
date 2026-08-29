@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate 3D Animated Portfolio Universe - Durgesh Rajput</title>
+
+    <style>
+        /* Base Setup & Custom Cursor */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-color: #05020a;
+            color: #ffffff;
+            scroll-behavior: smooth;
+            perspective: 1500px;
+            cursor: default;
+        }
+
+        /* --- FIXED HIGH-PERFORMANCE CUSTOM CURSOR --- */
+        .custom-cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 14px;
+            height: 14px;
+            background: #00f0ff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px #00f0ff, 0 0 40px #ff007f;
+            will-change: transform;
+            transition: width 0.2s, height0.2s, background-color 0.2s;
+        }
+
+          .custom-cursor-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 45px;
+            height: 45px;
+            border: 2px solid rgba(255, 0, 127, 0.9);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99998;
+            transform: translate(-50%, -50%);
+            will-change: transform;
+            box-shadow: 0 0 25px rgba(255, 0, 127, 0.6);
+            transition: transform 0.1s ease-out, border-color 0.3s;
+        }
+
+        /* --- TOP SCROLL PROGRESS BAR --- */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff007f, #00f0ff, #a811da);
+            width: 0%;
+            z-index: 10000;
+            box-shadow: 0 0 15px #00f0ff;
+            transition: width 0.1s linear;
+        }
+
+        /* --- FULL SCREEN 3D CANVASES & BACKGROUND OVERLAYS --- */
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -10;
+            pointer-events: none;
+        }
+
+        #particle-burst-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9997;
+            pointer-events: none;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 0, 127, 0.25) 0%, rgba(0, 240, 255, 0.15) 45%, rgba(0,0,0,0) 80%);
+            z-index: -5;
+            pointer-events: none;
+            filter: blur(120px);
+            animation: cosmicGlow 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes cosmicGlow {
+            0% { transform: scale(0.8) rotate(0deg); opacity: 0.5; }
+            100% { transform: scale(1.3) rotate(360deg); opacity: 0.9; }
+        }
+
+        /* --- NAVBAR WITH GLASSMORPHISM --- */
+        .navbar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 88%;
+            max-width: 1200px;
+            background: rgba(12, 6, 22, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 1rem 2.5rem;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(0, 240, 255, 0.2);
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-decoration: none;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ff007f, #00f0ff, #a811da, #ff007f);
+            background-size: 300% auto;
+            -webkit-background-clip :    text;
+            -webkit-text-fill-color: transparent;
+            animation: logoGradient 4s linear infinite;
+            position: relative;
+            display: inline-block;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .nav-logo:hover {
+            animation: logoGlitch 0.3s infinite alternate ease-in-out, logoGradient 1s linear infinite;
+            transform: scale(1.1) rotate(-2deg);
+        }
+
+        @keyframes logoGlitch {
+            0% { text-shadow: 3px 0 #ff007f, -3px 0 #00f0ff; filter: hue-rotate(0deg); }
+            100% { text-shadow: -3px 0 #ff007f, 3px 0 #00f0ff; filter: hue-rotate(90deg); }
+        }
+
+        @keyframes logoGradient {
+            0% { background-position: 0% center; }
+            100% { background-position: 300% center; }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .nav-link {
+            font-size: 1.05rem;
+            font-weight: 800;
+            text-decoration: none;
+            background: linear-gradient(135deg, #ffffff 0%, #00f0ff 100%);
+            -webkit-background-clip :    text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+            position: relative;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link::before {
+            content: attr(data-emoji);
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            font-size: 1.2rem;
+            -webkit-text-fill-color: initial;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .nav-link:hover::before {
+            transform: translateX(-50%) scale(1.3) translateY(-5px);
+            animation: emojiBounce 0.6s infinite alternate ease-in-out;
+        }
+
+        @keyframes emojiBounce {
+            0% { transform: translateX(-50%) scale(1.3) translateY(0px) rotate(-10deg); }
+            100% { transform: translateX(-50%) scale(1.4) translateY(-8px) rotate(10deg); }
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0%;
+            height: 3px;
+            background: #ff007f;
+            box-shadow: 0 0 12px #ff007f;
+            border-radius: 5px;
+            transition: width 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .nav-link:hover::after { width: 100%; }
+        
+        .nav-link:hover { 
+            background: linear-gradient(135deg, #ff007f 0%, #00f0ff 100%);
+            -webkit-background-clip :    text;
+            -webkit-text-fill-color: transparent;
+            animation: funnyWobble 0.4s infinite alternate ease-in-out;
+            text-shadow: 0 0 20px rgba(255, 0, 127, 0.8);
+        }
+
+        @keyframes funnyWobble {
+            0% { transform: translateY(-3px) rotate(-3deg) scale(1.1); }
+            100% { transform: translateY(-5px) rotate(3deg) scale(1.15); }
+        }
+
+        /* --- HERO SECTION --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        header {
+            text-align: center;
+            padding: 11rem 0 4rem 0;
+            transform-style: preserve-3d;
+        }
+
+        /* NEW: 3D HOLOGRAPHIC PROFILE AVATAR CONTAINER */
+        .hero-avatar-container {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 2rem auto;
+            border-radius: 50%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: avatarFloat 4s ease-in-out infinite alternate;
+            box-shadow: 0 0 50px rgba(0, 240, 255, 0.4), inset 0 0 30px rgba(255, 0, 127, 0.5);
+            border: 2px solid rgba(0, 240, 255, 0.6);
+            background: radial-gradient(circle, rgba(255,0,127,0.2) 0%, rgba(5,2,10,0.9) 80%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .hero-avatar-container::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2px dashed #ff007f;
+            animation: spinRing 10s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes spinRing {
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes avatarFloat {
+            0% { transform: translateY(0px) rotateX(5deg) rotateY(-5deg); }
+            100% { transform: translateY(-12px) rotateX(-5deg) rotateY(5deg); }
+        }
+
+        .hero-avatar-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            filter: contrast(1.1) saturate(1.2);
+            transform: translateZ(20px);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            padding: 10px 28px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #00f0ff;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.3);
+            animation: badgeFloat 3.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes badgeFloat {
+            0% { transform: translateY(0px) rotate(-1deg); }
+            100% { transform: translateY(-15px) rotate(1deg); }
+        }
+
+        .pulse-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #00ff88;
+            animation: pulseGlow 1.2s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.4); opacity: 1; }
+        }
+
+        header h1 {
+            font-size: 4.2rem;
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #ffffff 0%, #ff007f 40%, #00f0ff 80%);
+            -webkit-background-clip :    text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 15px 40px rgba(0,0,0,0.9);
+            transform: translateZ(60px);
+        }
+
+        .typing-container {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #00f0ff;
+            min-height: 45px;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.7);
+            margin-bottom: 2rem;
+        }
+
+        .cta-btns {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+            transform-style: preserve-3d;
+        }
+
+        .btn-magnetic {
+            padding: 1.1rem 2.8rem;
+            border-radius: 40px;
+            font-weight: 800;
+            text-decoration: none;
+            font-size: 1.05rem;
+            position: relative;
+            transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.3s;
+            display: inline-block;
+            transform-style: preserve-3d;
+            border: none;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff007f, #a811da);
+            color: #fff;
+            box-shadow: 0 12px 30px rgba(255, 0, 127, 0.6), inset 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border: 1px solid rgba(0, 240, 255, 0.6);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 12px 30px rgba(0, 240, 255, 0.25);
+        }
+
+        .btn-magnetic:hover {
+            box-shadow: 0 20px 45px rgba(0, 240, 255, 0.8);
+        }
+
+        .reveal-3d {
+            opacity: 0;
+            transform: rotateX(20deg) translateY(80px) translateZ(-150px);
+            transition: all 1s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .reveal-3d.active {
+            opacity: 1;
+            transform: rotateX(0deg) translateY(0) translateZ(0);
+        }
+
+        /* --- STATS CARDS --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+            margin: 5rem 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 0, 127, 0.25);
+            padding: 2.2rem;
+            border-radius: 24px;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            transform-style: preserve-3d;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            border-color: #00f0ff;
+            box-shadow: 0 20px 45px rgba(0, 240, 255, 0.4);
+            transform: translateY(-10px) rotateY(10deg) translateZ(20px);
+        }
+
+        .stat-card h3 {
+            font-size: 3.2rem;
+            color: #ff007f;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(255, 0, 127, 0.9);
+            transform: translateZ(30px);
+        }
+
+        .stat-card p {
+            font-weight: 700;
+            color: #e0e0e0;
+            margin-top: 0.5rem;
+            transform: translateZ(20px);
+        }
+
+        /* --- ABOUT SECTION WITH 3D GALLERY CAROUSEL --- */
+        .section { padding: 5rem 0; }
+
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 3rem;
+            background: linear-gradient(90deg, #ff007f, #00f0ff);
+            -webkit-background-clip : text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+            text-shadow: 0 0 30px rgba(255, 0, 127, 0.3);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .section-title:hover {
+            transform: scale(1.05) skewX(-5deg);
+            text-shadow: 0 0 40px rgba(0, 240, 255, 0.8);
+        }
+
+        /* BLUE VERIFICATION TICK BADGE - STAR BURST STYLE */
+        .verification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #0080ff, #005dd9);
+            margin-left: 12px;
+            box-shadow: 0 0 25px rgba(0, 128, 255, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.3);
+            animation: verifyPulse 2.2s ease-in-out infinite;
+            position: relative;
+            top: -6px;
+            clip-path: polygon(
+                50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%
+            );
+        }
+
+        .verification-badge::before {
+            content: '✓';
+            color: #fff;
+            font-size: 2rem;
+            font-weight: 900;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            animation: verifyBounce 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            letter-spacing: -3px;
+            margin-top: -2px;
+        }
+
+        @keyframes verifyPulse {
+            0% { box-shadow: 0 0 25px rgba(0, 128, 255, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.3); transform: scale(1); }
+            50% { box-shadow: 0 0 40px rgba(0, 180, 255, 1), inset 0 0 25px rgba(255, 255, 255, 0.5); transform: scale(1.1); }
+            100% { box-shadow: 0 0 25px rgba(0, 128, 255, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.3); transform: scale(1); }
+        }
+
+        @keyframes verifyBounce {
+            0% { transform: scale(0) rotate(-45deg); }
+            50% { transform: scale(1.2) rotate(8deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        @media (max-width: 900px) {
+            .about-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Interactive 3D Photo Cube / Cards showcase */
+        .photo-3d-showcase {
+            width: 100%;
+            height: 350px;
+            position: relative;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .floating-photo-card {
+            position: absolute;
+            width: 240px;
+            height: 310px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(0, 240, 255, 0.6);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 25px rgba(255,0,127,0.4);
+            background: rgba(12, 6, 22, 0.9);
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .floating-photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .floating-photo-card:nth-child(1) {
+            transform: translateZ(-50px) translateX(-40px) rotateY(-15deg) rotateZ(-5deg);
+        }
+        .floating-photo-card:nth-child(2) {
+            transform: translateZ(50px) translateX(40px) rotateY(15deg) rotateZ(5deg);
+            border-color: #ff007f;
+        }
+        .floating-photo-card:hover {
+            transform: translateZ(100px) scale(1.08) rotateY(0deg) !important;
+            z-index: 100;
+            box-shadow: 0 30px 60px rgba(0, 240, 255, 0.8);
+        }
+
+        /* --- DETAILED INFO & BIO CARDS SECTION --- */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .detail-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            padding: 2.2rem;
+            border-radius: 24px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            transform-style: preserve-3d;
+            transition: all 0.4s ease;
+        }
+
+        .detail-box:hover {
+            border-color: #ff007f;
+            transform: translateY(-8px) translateZ(20px);
+            box-shadow: 0 20px 45px rgba(255, 0, 127, 0.3);
+        }
+
+        .detail-box h3 {
+            font-size: 1.4rem;
+            color: #00f0ff;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-box ul {
+            list-style: none;
+        }
+
+        .detail-box ul li {
+            font-size: 1rem;
+            color: #d1d1d1;
+            margin-bottom: 0.8rem;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .detail-box ul li::before {
+            content: '🔹';
+            position: absolute;
+            left: 0;
+            font-size: 0.8rem;
+            top: 2px;
+        }
+
+        /* --- TECH SKILLS GRID --- */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.8rem;
+        }
+
+        .skill-card {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 1.8rem 1rem;
+            border-radius: 20px;
+            text-align: center;
+            font-weight: 800;
+            color: #fff;
+            backdrop-filter: blur(15px);
+            transform-style: preserve-3d;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-10px) translateZ(40px) scale(1.12);
+            background: rgba(255, 0, 127, 0.2);
+            border-color: #00f0ff;
+            box-shadow: 0 15px 35px rgba(0, 240, 255, 0.6);
+            color: #00f0ff;
+        }
+
+        /* --- PROJECTS CARDS & LIVE PREVIEW MODAL --- */
+        .grid-3d {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.8rem;
+        }
+
+        .card-3d {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 28px;
+            padding: 2.5rem;
+            backdrop-filter: blur(25px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-3d::after {
+            content: '🔥';
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5rem;
+            opacity: 0;
+            transform: scale(0) rotate(0deg);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card-3d:hover::after {
+            opacity: 1;
+            transform: scale(1.2) rotate(15deg);
+            animation: floatCornerEmoji 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatCornerEmoji {
+            0% { transform: scale(1.2) translateY(0) rotate(10deg); }
+            100% { transform: scale(1.4) translateY(-6px) rotate(-10deg); }
+        }
+
+        .card-3d-content { transform: translateZ(50px); }
+
+        .card-3d h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: #00f0ff;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        .card-3d p {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #d1d1d1;
+            margin-bottom: 2rem;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transform: translateZ(40px);
+        }
+
+        .tag {
+            background: rgba(255, 0, 127, 0.25);
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #ff007f;
+            border: 1px solid rgba(255, 0, 127, 0.5);
+        }
+
+        .project-link {
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 800;
+            padding: 0.6rem 1.4rem;
+            border-radius: 14px;
+            background: rgba(0, 240, 255, 0.15);
+            color: #00f0ff;
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .project-link:hover {
+            background: #00f0ff;
+            color: #000;
+            box-shadow: 0 0 25px #00f0ff;
+            transform: scale(1.08);
+        }
+
+        /* --- LIVE PREVIEW MODAL STYLES --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(5, 2, 10, 0.85);
+            backdrop-filter: blur(20px);
+            z-index: 20000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-container {
+            width: 85vw;
+            max-width: 1000px;
+            background: rgba(15, 8, 28, 0.9);
+            border: 1px solid rgba(0, 240, 255, 0.5);
+            border-radius: 25px;
+            padding: 2rem;
+            box-shadow: 0 25px 60px rgba(0, 240, 255, 0.3);
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal-container {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: rgba(255, 0, 127, 0.2);
+            border: 1px solid #ff007f;
+            color: #ff007f;
+            font-size: 1.2rem;
+            font-weight: bold;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: #ff007f;
+            color: #fff;
+            box-shadow: 0 0 15px #ff007f;
+        }
+
+        .modal-canvas-wrapper {
+            width: 100%;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.1) 0%, rgba(0,0,0,0.8) 100%);
+            border-radius: 15px;
+            margin-top: 1rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #preview-webgl {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* --- CONTACT SECTION & INFO BOXES --- */
+        .contact-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .contact-info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-info-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            padding: 1.5rem;
+            border-radius: 20px;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            transform-style: preserve-3d;
+            transition: all 0.3s ease;
+        }
+
+        .contact-info-card:hover {
+            border-color: #ff007f;
+            transform: translateY(-5px) translateZ(20px);
+            box-shadow: 0 20px 40px rgba(255, 0, 127, 0.3);
+        }
+
+        .contact-info-card h4 {
+            font-size: 1.1rem;
+            color: #00f0ff;
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-info-card a, .contact-info-card p {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.05rem;
+            word-break: break-all;
+            transition: color 0.3s;
+        }
+
+        .contact-info-card a:hover {
+            color: #ff007f;
+            text-shadow: 0 0 10px #ff007f;
+        }
+
+        .contact-form {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 3rem;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 0, 127, 0.35);
+            backdrop-filter: blur(25px);
+            transform-style: preserve-3d;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8);
+        }
+
+        .form-group { margin-bottom: 1.8rem; }
+
+        .contact-form input, .contact-form textarea {
+            width: 100%;
+            padding: 1.2rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border-radius: 16px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .contact-form input:focus, .contact-form textarea:focus {
+            border-color: #00f0ff;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(45deg, #ff007f, #00f0ff);
+            border: none;
+            border-radius: 16px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #fff;
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 30px rgba(255, 0, 127, 0.6);
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 45px rgba(0, 240, 255, 0.9);
+        }
+
+        /* --- FLOATING ROCKET BACK-TO-TOP BUTTON --- */
+        .rocket-top-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: rgba(12, 6, 22, 0.85);
+            border: 2px solid #00f0ff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            z-index: 15000;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(30px) scale(0.8);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .rocket-top-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
+        .rocket-top-btn:hover {
+            background: linear-gradient(45deg, #ff007f, #00f0ff);
+            border-color: #ff007f;
+            box-shadow: 0 0 35px #ff007f, 0 0 60px #00f0ff;
+            transform: translateY(-8px) scale(1.15) rotate(-10deg);
+            animation: rocketShake 0.3s infinite alternate ease-in-out;
+        }
+
+        @keyframes rocketShake {
+            0% { transform: translateY(-8px) scale(1.15) rotate(-12deg); }
+            100% { transform: translateY(-12px) scale(1.18) rotate(12deg); }
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 3rem; }
+            .nav-links { display: none; }
+            .custom-cursor-dot, .custom-cursor-ring { display: none; }
+            .rocket-top-btn { bottom: 20px; right: 20px; width: 50px; height: 50px; font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP PROGRESS BAR -->
+    <div id="scroll-progress"></div>
+
+    <!-- HIGH-PERFORMANCE CUSTOM CURSOR ELEMENTS -->
+    <div class="custom-cursor-dot" id="cursor-dot"></div>
+    <div class="custom-cursor-ring" id="cursor-ring"></div>
+
+    <!-- THREE.JS & PARTICLE CANVASES -->
+    <canvas id="webgl-canvas"></canvas>
+    <canvas id="particle-burst-canvas"></canvas>
+    <div class="ambient-glow"></div>
+
+    <!-- FLOATING ROCKET BACK-TO-TOP BUTTON -->
+    <div class="rocket-top-btn" id="rocket-btn" title="Back to Top 🚀">🚀</div>
+
+    <!-- LIVE PREVIEW MODAL -->
+    <div class="modal-overlay" id="preview-modal">
+        <div class="modal-container">
+            <div class="modal-close" id="modal-close-btn">&times;</div>
+            <h2 id="modal-title" style="color: #00f0ff; font-size: 1.8rem; margin-bottom: 0.5rem;">Live 3D Preview</h2>
+            <p id="modal-desc" style="color: #ccc; font-size: 0.95rem;">Interactive real-time WebGL viewport simulation.</p>
+            <div class="modal-canvas-wrapper">
+                <canvas id="preview-webgl"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <a href="#" class="nav-logo">&lt;DURGESH.DEVLOPER /&gt;</a>
+        <div class="nav-links">
+            <a href="#about" class="nav-link" data-emoji="🤔">About</a>
+            <a href="#skills" class="nav-link" data-emoji="⚡">Skills</a>
+            <a href="#projects" class="nav-link" data-emoji="🚀">Projects</a>
+            <a href="#contact" class="nav-link" data-emoji="📞">Contact</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- HERO SECTION WITH 3D PROFILE AVATAR -->
+        <header>
+            <div class="hero-avatar-container">
+                <!--  preserved -->
+                <img src="1.jpeg" alt="Durgesh Rajput" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80'">
+            </div>
+
+            <div class="status-badge">
+                <span class="pulse-dot"></span> 
+                <span>1000+ Smooth Ambient Particles Active</span>
+            </div>
+
+            <h1>Creative Web Developer & 3D Architect<span class="verification-badge"></span></h1>
+            <div class="typing-container"><span id="typewriter"></span></div>
+            
+            <div class="cta-btns">
+                <a href="#projects" class="btn-magnetic btn-primary">Explore Work 🚀</a>
+                <a href="#contact" class="btn-magnetic btn-secondary">Get In Touch ✨</a>
+            </div>
+        </header>
+
+        <!-- STATS SECTION -->
+        <div class="stats-grid reveal-3d">
+            <div class="stat-card">
+                <h3 class="counter" data-target="25">0</h3>
+                <p>3D & Web Projects</p>
+            </div>
+            <div class="stat-card">
+                <h3 class="counter" data-target="100">0</h3>
+                <p>% Satisfaction Rate</p>
+            </div>
+            <div class="stat-card">
+                <h3 class="counter" data-target="950">0</h3>
+                <p>Git Commits</p>
+            </div>
+            <div class="stat-card">
+                <h3>24/7</h3>
+                <p>Futuristic Coding</p>
+            </div>
+        </div>
+
+        <!-- ABOUT SECTION WITH 3D INTERACTIVE PHOTO CAROUSEL -->
+        <section id="about" class="section reveal-3d">
+            <h2 class="section-title">About Me & 3D Showcase</h2>
+            <div class="about-grid">
+                <div class="card-3d">
+                    <div class="card-3d-content">
+                        <p style="font-size: 1.25rem; line-height: 1.9;">
+                            Main ek **Next-Gen 3D Web Developer** hoon. Mera aim simple hai: 2D static websites ko hamesha ke liye badal kar unhe **Interactive 3D Environments** me convert karna. Modern WebGL, Three.js aur Smooth Motion Physics ke sath main immersive digital products banata hoon.
+                        </p>
+                    </div>
+                </div>
+                <!-- 3D Floating Photo Cards Display (2.jpeg preserved) -->
+                <div class="photo-3d-showcase">
+                    <div class="floating-photo-card">
+                        <img src="2.jpeg" alt="Durgesh photo 1" onerror="this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80'">
+                    </div>
+                    <div class="floating-photo-card">
+                        <img src="3.jpeg" alt="Durgesh photo 2" onerror="this.src='https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80'">
+                    </div>
+                </div>
+            </div>
+
+            <!-- DETAILED PERSONAL INFO SECTION ADDED HERE -->
+            <div class="details-grid">
+                <div class="detail-box">
+                    <h3>🎓 Education & Background</h3>
+                    <ul>
+                        <li><strong>High School / Intermediate:</strong> Completed with strong foundation in core sciences & analytical mathematics.</li>
+                        <li><strong>Technical Education:</strong> Advanced self-taught and professional training in Full-Stack Web Development, Three.js, and WebGL architectures.</li>
+                        <li><strong>Specialization:</strong> UI/UX Design, Interactive 3D Graphics, and High-Performance Frontend Frameworks.</li>
+                    </ul>
+                </div>
+                <div class="detail-box">
+                    <h3>🏆 Achievements & Milestones</h3>
+                    <ul>
+                        <li>Successfully delivered over 25+ advanced responsive web applications and interactive spatial projects.</li>
+                        <li>Engineered custom WebGL shaders and real-time animation pipelines reducing load latency.</li>
+                        <li>Maintained a 100% client satisfaction score across all custom development commissions.</li>
+                    </ul>
+                </div>
+                <div class="detail-box">
+                    <h3>💡 Professional Philosophy</h3>
+                    <ul>
+                        <li><strong>Performance First:</strong> Optimizing heavy 3D assets to run silky smooth across desktop and mobile browsers.</li>
+                        <li><strong>User Engagement:</strong> Merging stunning visual aesthetics with intuitive navigation flows.</li>
+                        <li><strong>Continuous Evolution:</strong> Constantly exploring emerging web tech standards like WebGPU and spatial computing interfaces.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- TECH SKILLS SECTION -->
+        <section id="skills" class="section reveal-3d">
+            <h2 class="section-title">3D Tech Stack</h2>
+            <div class="skills-grid">
+                <div class="skill-card">🌐 Three.js</div>
+                <div class="skill-card">⚛️ React 3D Fiber</div>
+                <div class="skill-card">⚡ WebGL / WebGPU</div>
+                <div class="skill-card">🔥 JavaScript ES6+</div>
+                <div class="skill-card">🟢 Node.js</div>
+                <div class="skill-card">🍃 MongoDB</div>
+                <div class="skill-card">🚀 GSAP & Framer</div>
+                <div class="skill-card">🐍 Python 3D</div>
+            </div>
+        </section>
+
+        <!-- PROJECTS SECTION -->
+        <section id="projects" class="section reveal-3d">
+            <h2 class="section-title">Featured 3D Projects</h2>
+            
+            <div class="grid-3d">
+                <div class="card-3d">
+                    <div class="card-3d-content">
+                        <h3>AV LIVE NEWS</h3>
+                        <p>Real-time 3D product visualizer with realistic PBR lighting, materials and camera orbits.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="tag">Three.js / WebGL</span>
+                        <a href="index.html" class="project-link">Live Preview ↗</a>
+                    </div>
+                </div>
+
+                <div class="card-3d">
+                    <div class="card-3d-content">
+                        <h3>SCHOOL 3D WEBSITE</h3>
+                        <p>Futuristic glassmorphism dashboard with dynamic floating charts and audio reactive shaders.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="tag">React & Tailwind</span>
+                        <a href="school.html" class="project-link">Live Preview ↗</a>
+                    </div>
+                </div>
+
+                <div class="card-3d">
+                    <div class="card-3d-content">
+                        <h3>3D SCHOOL WEBSITE</h3>
+                        <p>Ultra-fast 3D universe featuring particle fields, warp drive scroll effects, and custom cursors.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="tag">Full 3D Engine</span>
+                        <a href="Ajaypal.html" class="project-link">Live Preview ↗</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="section reveal-3d">
+            <h2 class="section-title">Start a Project</h2>
+
+            <div class="contact-wrapper">
+                <div class="contact-info-cards">
+                    <div class="contact-info-card">
+                        <h4>📞 Call Number</h4>
+                        <a href="tel:8218441172">+91 82184 41172</a>
+                    </div>
+                    <div class="contact-info-card">
+                        <h4>💬 WhatsApp Chat</h4>
+                        <a href="https://wa.me/918218441172?text=Hi%20Durgesh,%20I%20saw%20your%20portfolio!" target="_blank">Chat on WhatsApp ↗</a>
+                    </div>
+                    <div class="contact-info-card">
+                        <h4>📧 Email Address</h4>
+                        <a href="mailto:durgeshrajput633@gmail.com">durgeshrajput633@gmail.com</a>
+                    </div>
+                </div>
+
+                <div class="contact-form">
+                    <form onsubmit="event.preventDefault(); alert('Message sent into the 3D Universe!');">
+                        <div class="form-group">
+                            <input type="text" placeholder="Your Name" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" placeholder="Your Email" required>
+                        </div>
+                        <div class="form-group">
+                            <textarea placeholder="Your Message" required style="height: 130px; resize: vertical;"></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn btn-magnetic">Send Message 🚀</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- SCRIPTS FOR 3D ENGINE & CURSOR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- 1. THREE.JS 3D UNIVERSE ENGINE (WITH 1000+ EXTRA SMOOTH DUST PARTICLES) ---
+        const canvas = document.getElementById('webgl-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const tunnelCount = 2000;
+        const tunnelGeo = new THREE.BufferGeometry();
+        const tunnelPos = new Float32Array(tunnelCount * 3);
+
+        for (let i = 0; i < tunnelCount * 3; i += 3) {
+            tunnelPos[i] = (Math.random() - 0.5) * 30;
+            tunnelPos[i+1] = (Math.random() - 0.5) * 30;
+            tunnelPos[i+2] = (Math.random() - 0.5) * 70;
+        }
+
+        tunnelGeo.setAttribute('position', new THREE.BufferAttribute(tunnelPos, 3));
+        const tunnelMat = new THREE.PointsMaterial({
+            size: 0.04,
+            color: 0x00f0ff,
+            transparent: true,
+            opacity: 0.8
+        });
+        const tunnelMesh = new THREE.Points(tunnelGeo, tunnelMat);
+        scene.add(tunnelMesh);
+
+        const dustCount = 1000;
+        const dustGeo = new THREE.BufferGeometry();
+        const dustPos = new Float32Array(dustCount * 3);
+
+        for (let i = 0; i < dustCount * 3; i += 3) {
+            dustPos[i] = (Math.random() - 0.5) * 40;
+            dustPos[i+1] = (Math.random() - 0.5) * 40;
+            dustPos[i+2] = (Math.random() - 0.5) * 40;
+        }
+
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+        const dustMat = new THREE.PointsMaterial({
+            size: 0.06,
+            color: 0xff007f,
+            transparent: true,
+            opacity: 0.6
+        });
+        const dustMesh = new THREE.Points(dustGeo, dustMat);
+        scene.add(dustMesh);
+
+        camera.position.z = 5;
+
+        let mouseX = 0, mouseY = 0, scrollSpeed = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+
+        const rocketBtn = document.getElementById('rocket-btn');
+
+        window.addEventListener('scroll', () => {
+            scrollSpeed = window.scrollY * 0.003;
+            const winScroll = document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("scroll-progress").style.width = (winScroll / height) * 100 + "%";
+
+            if (winScroll > 400) {
+                rocketBtn.classList.add('visible');
+            } else {
+                rocketBtn.classList.remove('visible');
+            }
+        });
+
+        rocketBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        function animate3DScene() {
+            requestAnimationFrame(animate3DScene);
+
+            const positions = tunnelGeo.attributes.position.array;
+            for(let i = 2; i < tunnelCount * 3; i += 3) {
+                positions[i] += 0.06 + scrollSpeed * 0.08;
+                if(positions[i] > 5) positions[i] = -55;
+            }
+            tunnelGeo.attributes.position.needsUpdate = true;
+
+            const dPositions = dustGeo.attributes.position.array;
+            for(let i = 1; i < dustCount * 3; i += 3) {
+                dPositions[i] += Math.sin(Date.now() * 0.001 + i) * 0.008;
+            }
+            dustGeo.attributes.position.needsUpdate = true;
+
+            camera.position.x += (mouseX * 1.8 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 1.8 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+        animate3DScene();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- 2. PERFECTED HIGH-PERFORMANCE CUSTOM CURSOR ENGINE ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
+
+        let mouseCoordX = window.innerWidth / 2;
+        let mouseCoordY = window.innerHeight / 2;
+        let ringCoordX = window.innerWidth / 2;
+        let ringCoordY = window.innerHeight / 2;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseCoordX = e.clientX;
+            mouseCoordY = e.clientY;
+            cursorDot.style.transform = `translate3d(${mouseCoordX}px, ${mouseCoordY}px, 0) translate(-50%, -50%)`;
+        });
+
+        function renderCursor() {
+            ringCoordX += (mouseCoordX - ringCoordX) * 0.2;
+            ringCoordY += (mouseCoordY - ringCoordY) * 0.2;
+            cursorRing.style.transform = `translate3d(${ringCoordX}px, ${ringCoordY}px, 0) translate(-50%, -50%)`;
+            requestAnimationFrame(renderCursor);
+        }
+        renderCursor();
+
+        document.querySelectorAll('a, button, .card-3d, .skill-card, .rocket-top-btn, .contact-info-card, .floating-photo-card, .detail-box').forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                cursorDot.style.width = '24px';
+                cursorDot.style.height = '24px';
+                cursorRing.style.borderColor = '#00f0ff';
+                cursorRing.style.transform = `translate3d(${ringCoordX}px, ${ringCoordY}px, 0) translate(-50%, -50%) scale(1.5)`;
+            });
+            item.addEventListener('mouseleave', () => {
+                cursorDot.style.width = '14px';
+                cursorDot.style.height = '14px';
+                cursorRing.style.borderColor = 'rgba(255, 0, 127, 0.9)';
+            });
+        });
+
+        // --- 3. LIVE PREVIEW MODAL 3D VIEWER LOGIC ---
+        const modal = document.getElementById('preview-modal');
+        const modalClose = document.getElementById('modal-close-btn');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+        const previewCanvas = document.getElementById('preview-webgl');
+
+        let previewRenderer, previewScene, previewCamera, previewMesh, previewAnimId;
+
+        function initPreviewScene() {
+            previewRenderer = new THREE.WebGLRenderer({ canvas: previewCanvas, alpha: true, antialias: true });
+            previewRenderer.setSize(previewCanvas.parentElement.clientWidth, previewCanvas.parentElement.clientHeight);
+            previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            previewScene = new THREE.Scene();
+            previewCamera = new THREE.PerspectiveCamera(60, previewCanvas.parentElement.clientWidth / previewCanvas.parentElement.clientHeight, 0.1, 100);
+            previewCamera.position.z = 3;
+
+            const geometry = new THREE.IcosahedronGeometry(1, 1);
+            const material = new THREE.MeshStandardMaterial({ color: 0x00f0ff, wireframe: true });
+            previewMesh = new THREE.Mesh(geometry, material);
+            previewScene.add(previewMesh);
+
+            const light = new THREE.PointLight(0xff007f, 3, 50);
+            light.position.set(5, 5, 5);
+            previewScene.add(light);
+            
+            const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+            previewScene.add(ambient);
+        }
+        initPreviewScene();
+
+        function animatePreview() {
+            previewAnimId = requestAnimationFrame(animatePreview);
+            if(previewMesh) {
+                previewMesh.rotation.x += 0.01;
+                previewMesh.rotation.y += 0.015;
+            }
+            previewRenderer.render(previewScene, previewCamera);
+        }
+
+        modalClose.addEventListener('click', () => {
+            modal.classList.remove('active');
+            cancelAnimationFrame(previewAnimId);
+        });
+
+        window.addEventListener('click', (e) => {
+            if(e.target === modal) {
+                modal.classList.remove('active');
+                cancelAnimationFrame(previewAnimId);
+            }
+        });
+
+        // --- 4. MAGNETIC BUTTONS ---
+        document.querySelectorAll('.btn-magnetic').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                btn.style.transform = `translate(${x * 0.35}px, ${y * 0.35}px) translateZ(30px) scale(1.06)`;
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = `translate(0px, 0px) translateZ(0px) scale(1)`;
+            });
+        });
+
+        // --- 5. 3D GYROSCOPIC CARD TILT ---
+        document.querySelectorAll('.card-3d, .stat-card, .contact-form, .contact-info-card, .floating-photo-card, .detail-box').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const rotateX = (y - rect.height / 2) / 9;
+                const rotateY = (rect.width / 2 - x) / 9;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(25px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)`;
+            });
+        });
+
+        // --- 6. CLICK EXPLOSION & SPARK TRAIL ---
+        const burstCanvas = document.getElementById('particle-burst-canvas');
+        const bCtx = burstCanvas.getContext('2d');
+        function resizeBurstCanvas() { burstCanvas.width = window.innerWidth; burstCanvas.height = window.innerHeight; }
+        resizeBurstCanvas(); window.addEventListener('resize', resizeBurstCanvas);
+
+        const particles = [];
+        let shockwaveR = 0, shockwaveAlpha = 0, shockwaveX = 0, shockwaveY = 0;
+
+        window.addEventListener('click', (e) => {
+            shockwaveX = e.clientX; shockwaveY = e.clientY;
+            shockwaveR = 0; shockwaveAlpha = 1;
+
+            for(let i = 0; i < 35; i++) {
+                particles.push({
+                    x: e.clientX, y: e.clientY,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 0.5) * 14,
+                    size: Math.random() * 6 + 2,
+                    color: Math.random() > 0.5 ? '#ff007f' : '#00f0ff',
+                    alpha: 1
+                });
+            }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if(Math.random() > 0.3) {
+                particles.push({
+                    x: e.clientX, y: e.clientY,
+                    vx: (Math.random() - 0.5) * 3,
+                    vy: (Math.random() - 0.5) * 3,
+                    size: Math.random() * 3 + 1,
+                    color: Math.random() > 0.5 ? '#ff007f' : '#00f0ff',
+                    alpha: 0.8
+                });
+            }
+        });
+
+        function animateParticles() {
+            bCtx.clearRect(0, 0, burstCanvas.width, burstCanvas.height);
+
+            if(shockwaveAlpha > 0) {
+                bCtx.save();
+                bCtx.beginPath();
+                bCtx.arc(shockwaveX, shockwaveY, shockwaveR, 0, Math.PI * 2);
+                bCtx.strokeStyle = `rgba(0, 240, 255, ${shockwaveAlpha})`;
+                bCtx.lineWidth = 4;
+                bCtx.stroke();
+                bCtx.restore();
+                shockwaveR += 16;
+                shockwaveAlpha -= 0.035;
+            }
+
+            for(let i = 0; i < particles.length; i++) {
+                let p = particles[i];
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+                if(p.alpha <= 0) { particles.splice(i, 1); i--; continue; }
+
+                bCtx.save();
+                bCtx.globalAlpha = p.alpha;
+                bCtx.fillStyle = p.color;
+                bCtx.shadowBlur = 12;
+                bCtx.shadowColor = p.color;
+                bCtx.beginPath();
+                bCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                bCtx.fill();
+                bCtx.restore();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // --- 7. TYPEWRITER EFFECT ---
+        const words = ["3D Web Developer", "Interactive UI Architect", "WebGL & Physics Coder"];
+        let wordIndex = 0;
+        function typeWriterEffect() {
+            let currentWord = words[wordIndex].split("");
+            var loopTyping = function() {
+                if (currentWord.length > 0) {
+                    document.getElementById('typewriter').innerHTML += currentWord.shift();
+                } else {
+                    setTimeout(deleteEffect, 2200);
+                    return false;
+                }
+                setTimeout(loopTyping, 90);
+            };
+            loopTyping();
+        }
+        function deleteEffect() {
+            let currentWord = words[wordIndex].split("");
+            var loopDeleting = function() {
+                if (currentWord.length > 0) {
+                    currentWord.pop();
+                    document.getElementById('typewriter').innerHTML = currentWord.join("");
+                } else {
+                    wordIndex = (wordIndex + 1) % words.length;
+                    setTimeout(typeWriterEffect, 400);
+                    return false;
+                }
+                setTimeout(loopDeleting, 45);
+            };
+            loopDeleting();
+        }
+        typeWriterEffect();
+
+        // --- 8. COUNTER ANIMATION ---
+        let animatedCounters = false;
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                let count = 0;
+                const speed = target / 50;
+                const updateCount = () => {
+                    count += speed;
+                    if(count < target) {
+                        counter.innerText = Math.ceil(count);
+                        setTimeout(updateCount, 25);
+                    } else {
+                        counter.innerText = target + "+";
+                    }
+                };
+                updateCount();
+            });
+        }
+
+        // --- 9. 3D REVEAL SCROLL ---
+        function reveal3DOnScroll() {
+            const reveals = document.querySelectorAll('.reveal-3d');
+            for (let i = 0; i < reveals.length; i++) {
+                const windowHeight = window.innerHeight;
+                const elementTop = reveals[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight - 80) {
+                    reveals[i].classList.add('active');
+                    if(!animatedCounters && reveals[i].contains(document.querySelector('.counter'))) {
+                        animateCounters();
+                        animatedCounters = true;
+                    }
+                }
+            }
+        }
+        window.addEventListener('scroll', reveal3DOnScroll);
+        reveal3DOnScroll();
+    </script>
+</body>
+</html>
